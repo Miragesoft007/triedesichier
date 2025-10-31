@@ -406,7 +406,7 @@ function App() {
                     className={viewMode === "by-publisher" ? "bg-gradient-to-r from-cyan-500 to-blue-600" : ""}
                   >
                     <Book className="h-4 w-4 mr-2" />
-                    Par Maison d'Édition
+                    Grouper par Éditeur
                   </Button>
 
                   <Button
