@@ -321,6 +321,25 @@ async def get_config():
     return FieldsConfig(**config_doc)
 
 
+@api_router.get("/books-by-publisher")
+async def get_books_by_publisher():
+    """Get books grouped by publisher"""
+    books = await db.books.find({}, {"_id": 0}).sort("maison_edition", 1).to_list(10000)
+    
+    # Group by publisher
+    grouped = {}
+    for book_doc in books:
+        if isinstance(book_doc.get('created_at'), str):
+            book_doc['created_at'] = datetime.fromisoformat(book_doc['created_at'])
+        
+        publisher = book_doc.get('maison_edition') or "Non spécifié"
+        if publisher not in grouped:
+            grouped[publisher] = []
+        grouped[publisher].append(Book(**book_doc))
+    
+    return grouped
+
+
 @api_router.post("/export-pdf")
 async def export_pdf(request: ExportRequest):
     """Export books to PDF"""
@@ -347,6 +366,65 @@ async def export_pdf(request: ExportRequest):
         media_type="application/pdf",
         filename="books_list.pdf"
     )
+
+
+@api_router.post("/export-pdf-by-publisher")
+async def export_pdf_by_publisher(request: ExportRequest):
+    """Export books to PDF grouped by publisher (one PDF per publisher)"""
+    import zipfile
+    
+    # Get books by IDs
+    books_docs = await db.books.find(
+        {"id": {"$in": request.book_ids}},
+        {"_id": 0}
+    ).sort("maison_edition", 1).to_list(10000)
+    
+    # Group by publisher
+    grouped = {}
+    for doc in books_docs:
+        if isinstance(doc.get('created_at'), str):
+            doc['created_at'] = datetime.fromisoformat(doc['created_at'])
+        book = Book(**doc)
+        publisher = book.maison_edition or "Non_specifie"
+        if publisher not in grouped:
+            grouped[publisher] = []
+        grouped[publisher].append(book)
+    
+    if not grouped:
+        raise HTTPException(status_code=404, detail="No books found")
+    
+    # Create a temporary directory for PDFs
+    temp_dir = tempfile.mkdtemp()
+    pdf_files = []
+    
+    try:
+        # Generate a PDF for each publisher
+        for publisher, books in grouped.items():
+            # Clean publisher name for filename
+            safe_publisher = "".join(c if c.isalnum() or c in (' ', '_', '-') else '_' for c in publisher)
+            safe_publisher = safe_publisher[:50]  # Limit length
+            
+            pdf_path = generate_pdf(books, request.fields, request.language, publisher)
+            
+            # Move to temp directory with publisher name
+            new_path = os.path.join(temp_dir, f"{safe_publisher}.pdf")
+            shutil.move(pdf_path, new_path)
+            pdf_files.append(new_path)
+        
+        # Create ZIP file
+        zip_path = tempfile.NamedTemporaryFile(delete=False, suffix=".zip").name
+        with zipfile.ZipFile(zip_path, 'w') as zipf:
+            for pdf_file in pdf_files:
+                zipf.write(pdf_file, os.path.basename(pdf_file))
+        
+        return FileResponse(
+            zip_path,
+            media_type="application/zip",
+            filename="books_by_publisher.zip"
+        )
+    finally:
+        # Cleanup temp directory
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 # Include the router in the main app
