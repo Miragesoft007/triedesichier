@@ -129,7 +129,7 @@ def get_arabic_text(text: str) -> str:
     return get_display(reshaped)
 
 
-def generate_pdf(books: List[Book], fields: Dict[str, bool], language: str = "ar") -> str:
+def generate_pdf(books: List[Book], fields: Dict[str, bool], language: str = "ar", publisher_name: str = None) -> str:
     """Generate PDF with selected fields"""
     temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".pdf")
     pdf_path = temp_file.name
@@ -140,8 +140,11 @@ def generate_pdf(books: List[Book], fields: Dict[str, bool], language: str = "ar
     
     # Set title
     c.setFont("Helvetica-Bold", 16)
-    title_text = "قائمة الكتب" if language == "ar" else "Liste des Livres"
-    c.drawString(width/2 - 50, height - 40, title_text)
+    if publisher_name:
+        title_text = f"{publisher_name}" if language == "ar" else f"Livres - {publisher_name}"
+    else:
+        title_text = "قائمة الكتب" if language == "ar" else "Liste des Livres"
+    c.drawString(width/2 - 100, height - 40, title_text)
     
     # Draw table
     y_position = height - 80
