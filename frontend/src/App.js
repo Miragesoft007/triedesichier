@@ -425,188 +425,254 @@ function App() {
 
             {/* Books Table */}
             <Card className="p-6 bg-white/95 backdrop-blur-md border-white/20 shadow-2xl">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-2xl font-bold text-gray-800">
-                  Liste des livres ({books.length})
-                </h2>
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    data-testid="select-all-checkbox"
-                    checked={selectedBooks.length === books.length && books.length > 0}
-                    onCheckedChange={handleSelectAll}
-                  />
-                  <Label>Tout sélectionner</Label>
-                </div>
-              </div>
+              {viewMode === "all" ? (
+                <>
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-2xl font-bold text-gray-800">
+                      Liste des livres ({books.length})
+                    </h2>
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        data-testid="select-all-checkbox"
+                        checked={selectedBooks.length === books.length && books.length > 0}
+                        onCheckedChange={handleSelectAll}
+                      />
+                      <Label>Tout sélectionner</Label>
+                    </div>
+                  </div>
 
-              {books.length === 0 ? (
-                <div className="text-center py-12">
-                  <FileText className="h-16 w-16 mx-auto text-gray-400 mb-4" />
-                  <p className="text-gray-500 text-lg">Aucun livre importé</p>
-                  <p className="text-gray-400 text-sm mt-2">Importez un fichier Excel pour commencer</p>
-                </div>
+                  {books.length === 0 ? (
+                    <div className="text-center py-12">
+                      <FileText className="h-16 w-16 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-500 text-lg">Aucun livre importé</p>
+                      <p className="text-gray-400 text-sm mt-2">Importez un fichier Excel pour commencer</p>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="w-12">Sélect.</TableHead>
+                            {fields.numero && <TableHead>N°</TableHead>}
+                            {fields.isbn && <TableHead>ISBN</TableHead>}
+                            {fields.titre && <TableHead className="min-w-[200px]">Titre</TableHead>}
+                            {fields.auteur && <TableHead>Auteur</TableHead>}
+                            {fields.maison_edition && <TableHead>Éditeur</TableHead>}
+                            {fields.nb_exemplaires && <TableHead>Qté</TableHead>}
+                            {fields.prix && <TableHead>Prix</TableHead>}
+                            <TableHead className="w-24">Actions</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {books.map((book) => (
+                            <TableRow key={book.id} data-testid={`book-row-${book.id}`}>
+                              <TableCell>
+                                <Checkbox
+                                  checked={selectedBooks.includes(book.id)}
+                                  onCheckedChange={(checked) => handleSelectBook(book.id, checked)}
+                                />
+                              </TableCell>
+                              {fields.numero && (
+                                <TableCell>
+                                  {editingBook === book.id ? (
+                                    <Input
+                                      type="number"
+                                      value={editForm.numero || ""}
+                                      onChange={(e) => setEditForm({ ...editForm, numero: parseInt(e.target.value) })}
+                                      className="w-20"
+                                    />
+                                  ) : (
+                                    book.numero
+                                  )}
+                                </TableCell>
+                              )}
+                              {fields.isbn && (
+                                <TableCell>
+                                  {editingBook === book.id ? (
+                                    <Input
+                                      value={editForm.isbn || ""}
+                                      onChange={(e) => setEditForm({ ...editForm, isbn: e.target.value })}
+                                    />
+                                  ) : (
+                                    book.isbn || "-"
+                                  )}
+                                </TableCell>
+                              )}
+                              {fields.titre && (
+                                <TableCell className="font-medium">
+                                  {editingBook === book.id ? (
+                                    <Input
+                                      value={editForm.titre || ""}
+                                      onChange={(e) => setEditForm({ ...editForm, titre: e.target.value })}
+                                    />
+                                  ) : (
+                                    book.titre
+                                  )}
+                                </TableCell>
+                              )}
+                              {fields.auteur && (
+                                <TableCell>
+                                  {editingBook === book.id ? (
+                                    <Input
+                                      value={editForm.auteur || ""}
+                                      onChange={(e) => setEditForm({ ...editForm, auteur: e.target.value })}
+                                    />
+                                  ) : (
+                                    book.auteur || "-"
+                                  )}
+                                </TableCell>
+                              )}
+                              {fields.maison_edition && (
+                                <TableCell>
+                                  {editingBook === book.id ? (
+                                    <Input
+                                      value={editForm.maison_edition || ""}
+                                      onChange={(e) => setEditForm({ ...editForm, maison_edition: e.target.value })}
+                                    />
+                                  ) : (
+                                    book.maison_edition || "-"
+                                  )}
+                                </TableCell>
+                              )}
+                              {fields.nb_exemplaires && (
+                                <TableCell>
+                                  {editingBook === book.id ? (
+                                    <Input
+                                      type="number"
+                                      value={editForm.nb_exemplaires || ""}
+                                      onChange={(e) => setEditForm({ ...editForm, nb_exemplaires: parseInt(e.target.value) })}
+                                      className="w-20"
+                                    />
+                                  ) : (
+                                    book.nb_exemplaires || "-"
+                                  )}
+                                </TableCell>
+                              )}
+                              {fields.prix && (
+                                <TableCell>
+                                  {editingBook === book.id ? (
+                                    <Input
+                                      type="number"
+                                      step="0.01"
+                                      value={editForm.prix || ""}
+                                      onChange={(e) => setEditForm({ ...editForm, prix: parseFloat(e.target.value) })}
+                                      className="w-24"
+                                    />
+                                  ) : (
+                                    book.prix ? `${book.prix} DA` : "-"
+                                  )}
+                                </TableCell>
+                              )}
+                              <TableCell>
+                                <div className="flex gap-2">
+                                  {editingBook === book.id ? (
+                                    <>
+                                      <Button
+                                        size="sm"
+                                        onClick={saveEdit}
+                                        className="h-8 w-8 p-0 bg-green-500 hover:bg-green-600"
+                                      >
+                                        <Check className="h-4 w-4" />
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        onClick={cancelEdit}
+                                        variant="outline"
+                                        className="h-8 w-8 p-0"
+                                      >
+                                        <X className="h-4 w-4" />
+                                      </Button>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Button
+                                        size="sm"
+                                        onClick={() => startEdit(book)}
+                                        variant="outline"
+                                        className="h-8 w-8 p-0"
+                                      >
+                                        <Edit2 className="h-4 w-4" />
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        onClick={() => handleDeleteBook(book.id)}
+                                        variant="destructive"
+                                        className="h-8 w-8 p-0"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    </>
+                                  )}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  )}
+                </>
               ) : (
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="w-12">Sélect.</TableHead>
-                        {fields.numero && <TableHead>N°</TableHead>}
-                        {fields.isbn && <TableHead>ISBN</TableHead>}
-                        {fields.titre && <TableHead className="min-w-[200px]">Titre</TableHead>}
-                        {fields.auteur && <TableHead>Auteur</TableHead>}
-                        {fields.maison_edition && <TableHead>Éditeur</TableHead>}
-                        {fields.nb_exemplaires && <TableHead>Qté</TableHead>}
-                        {fields.prix && <TableHead>Prix</TableHead>}
-                        <TableHead className="w-24">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {books.map((book) => (
-                        <TableRow key={book.id} data-testid={`book-row-${book.id}`}>
-                          <TableCell>
-                            <Checkbox
-                              checked={selectedBooks.includes(book.id)}
-                              onCheckedChange={(checked) => handleSelectBook(book.id, checked)}
-                            />
-                          </TableCell>
-                          {fields.numero && (
-                            <TableCell>
-                              {editingBook === book.id ? (
-                                <Input
-                                  type="number"
-                                  value={editForm.numero || ""}
-                                  onChange={(e) => setEditForm({ ...editForm, numero: parseInt(e.target.value) })}
-                                  className="w-20"
-                                />
-                              ) : (
-                                book.numero
-                              )}
-                            </TableCell>
-                          )}
-                          {fields.isbn && (
-                            <TableCell>
-                              {editingBook === book.id ? (
-                                <Input
-                                  value={editForm.isbn || ""}
-                                  onChange={(e) => setEditForm({ ...editForm, isbn: e.target.value })}
-                                />
-                              ) : (
-                                book.isbn || "-"
-                              )}
-                            </TableCell>
-                          )}
-                          {fields.titre && (
-                            <TableCell className="font-medium">
-                              {editingBook === book.id ? (
-                                <Input
-                                  value={editForm.titre || ""}
-                                  onChange={(e) => setEditForm({ ...editForm, titre: e.target.value })}
-                                />
-                              ) : (
-                                book.titre
-                              )}
-                            </TableCell>
-                          )}
-                          {fields.auteur && (
-                            <TableCell>
-                              {editingBook === book.id ? (
-                                <Input
-                                  value={editForm.auteur || ""}
-                                  onChange={(e) => setEditForm({ ...editForm, auteur: e.target.value })}
-                                />
-                              ) : (
-                                book.auteur || "-"
-                              )}
-                            </TableCell>
-                          )}
-                          {fields.maison_edition && (
-                            <TableCell>
-                              {editingBook === book.id ? (
-                                <Input
-                                  value={editForm.maison_edition || ""}
-                                  onChange={(e) => setEditForm({ ...editForm, maison_edition: e.target.value })}
-                                />
-                              ) : (
-                                book.maison_edition || "-"
-                              )}
-                            </TableCell>
-                          )}
-                          {fields.nb_exemplaires && (
-                            <TableCell>
-                              {editingBook === book.id ? (
-                                <Input
-                                  type="number"
-                                  value={editForm.nb_exemplaires || ""}
-                                  onChange={(e) => setEditForm({ ...editForm, nb_exemplaires: parseInt(e.target.value) })}
-                                  className="w-20"
-                                />
-                              ) : (
-                                book.nb_exemplaires || "-"
-                              )}
-                            </TableCell>
-                          )}
-                          {fields.prix && (
-                            <TableCell>
-                              {editingBook === book.id ? (
-                                <Input
-                                  type="number"
-                                  step="0.01"
-                                  value={editForm.prix || ""}
-                                  onChange={(e) => setEditForm({ ...editForm, prix: parseFloat(e.target.value) })}
-                                  className="w-24"
-                                />
-                              ) : (
-                                book.prix ? `${book.prix} DA` : "-"
-                              )}
-                            </TableCell>
-                          )}
-                          <TableCell>
-                            <div className="flex gap-2">
-                              {editingBook === book.id ? (
-                                <>
-                                  <Button
-                                    size="sm"
-                                    onClick={saveEdit}
-                                    className="h-8 w-8 p-0 bg-green-500 hover:bg-green-600"
-                                  >
-                                    <Check className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    onClick={cancelEdit}
-                                    variant="outline"
-                                    className="h-8 w-8 p-0"
-                                  >
-                                    <X className="h-4 w-4" />
-                                  </Button>
-                                </>
-                              ) : (
-                                <>
-                                  <Button
-                                    size="sm"
-                                    onClick={() => startEdit(book)}
-                                    variant="outline"
-                                    className="h-8 w-8 p-0"
-                                  >
-                                    <Edit2 className="h-4 w-4" />
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    onClick={() => handleDeleteBook(book.id)}
-                                    variant="destructive"
-                                    className="h-8 w-8 p-0"
-                                  >
-                                    <Trash2 className="h-4 w-4" />
-                                  </Button>
-                                </>
-                              )}
-                            </div>
-                          </TableCell>
-                        </TableRow>
+                /* By Publisher View */
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-800 mb-4">
+                    Livres par Maison d'Édition ({Object.keys(groupedBooks).length} éditeurs)
+                  </h2>
+                  
+                  {Object.keys(groupedBooks).length === 0 ? (
+                    <div className="text-center py-12">
+                      <Book className="h-16 w-16 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-500 text-lg">Aucun livre importé</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {Object.entries(groupedBooks).map(([publisher, publisherBooks]) => (
+                        <Card key={publisher} className="p-4 bg-gradient-to-r from-white/50 to-white/80 border-2 border-purple-200">
+                          <div className="flex items-center justify-between mb-3">
+                            <h3 className="text-xl font-bold text-purple-800 flex items-center gap-2">
+                              <Book className="h-5 w-5" />
+                              {publisher} ({publisherBooks.length} livres)
+                            </h3>
+                            <Button
+                              size="sm"
+                              onClick={() => handleExportPublisher(publisher, publisherBooks.map(b => b.id))}
+                              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
+                            >
+                              <Download className="h-4 w-4 mr-2" />
+                              Exporter PDF
+                            </Button>
+                          </div>
+                          
+                          <div className="overflow-x-auto">
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  {fields.numero && <TableHead>N°</TableHead>}
+                                  {fields.isbn && <TableHead>ISBN</TableHead>}
+                                  {fields.titre && <TableHead className="min-w-[200px]">Titre</TableHead>}
+                                  {fields.auteur && <TableHead>Auteur</TableHead>}
+                                  {fields.nb_exemplaires && <TableHead>Qté</TableHead>}
+                                  {fields.prix && <TableHead>Prix</TableHead>}
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {publisherBooks.map((book) => (
+                                  <TableRow key={book.id}>
+                                    {fields.numero && <TableCell>{book.numero}</TableCell>}
+                                    {fields.isbn && <TableCell>{book.isbn || "-"}</TableCell>}
+                                    {fields.titre && <TableCell className="font-medium">{book.titre}</TableCell>}
+                                    {fields.auteur && <TableCell>{book.auteur || "-"}</TableCell>}
+                                    {fields.nb_exemplaires && <TableCell>{book.nb_exemplaires || "-"}</TableCell>}
+                                    {fields.prix && <TableCell>{book.prix ? `${book.prix} DA` : "-"}</TableCell>}
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        </Card>
                       ))}
-                    </TableBody>
-                  </Table>
+                    </div>
+                  )}
                 </div>
               )}
             </Card>
