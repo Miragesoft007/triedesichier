@@ -32,8 +32,10 @@ const API = `${BACKEND_URL}/api`;
 
 function App() {
   const [books, setBooks] = useState([]);
+  const [groupedBooks, setGroupedBooks] = useState({});
   const [selectedBooks, setSelectedBooks] = useState([]);
   const [uploading, setUploading] = useState(false);
+  const [viewMode, setViewMode] = useState("all"); // "all" or "by-publisher"
   const [fields, setFields] = useState({
     numero: true,
     isbn: true,
@@ -57,6 +59,10 @@ function App() {
       const response = await axios.get(`${API}/books`);
       setBooks(response.data);
       setSelectedBooks(response.data.map(b => b.id));
+      
+      // Also load grouped data
+      const groupedResponse = await axios.get(`${API}/books-by-publisher`);
+      setGroupedBooks(groupedResponse.data);
     } catch (error) {
       console.error("Error loading books:", error);
       toast.error("Erreur lors du chargement des livres");
