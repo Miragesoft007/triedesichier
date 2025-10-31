@@ -167,6 +167,64 @@ function App() {
     }
   };
 
+  const handleExportByPublisher = async () => {
+    if (selectedBooks.length === 0) {
+      toast.error("Veuillez sélectionner au moins un livre");
+      return;
+    }
+
+    try {
+      toast.info("Génération des PDFs par maison d'édition...");
+      const response = await axios.post(
+        `${API}/export-pdf-by-publisher`,
+        {
+          book_ids: selectedBooks,
+          fields: fields,
+          language: language,
+        },
+        { responseType: "blob" }
+      );
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "books_by_publisher.zip");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success("PDFs exportés avec succès (fichier ZIP)");
+    } catch (error) {
+      console.error("Error exporting by publisher:", error);
+      toast.error("Erreur lors de l'exportation par maison d'édition");
+    }
+  };
+
+  const handleExportPublisher = async (publisher, bookIds) => {
+    try {
+      const response = await axios.post(
+        `${API}/export-pdf`,
+        {
+          book_ids: bookIds,
+          fields: fields,
+          language: language,
+        },
+        { responseType: "blob" }
+      );
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `${publisher}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success(`PDF exporté: ${publisher}`);
+    } catch (error) {
+      console.error("Error exporting publisher:", error);
+      toast.error("Erreur lors de l'exportation");
+    }
+  };
+
   const handleDeleteAll = async () => {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer tous les livres ?")) {
       return;
