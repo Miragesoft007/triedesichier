@@ -339,7 +339,7 @@ function App() {
             {/* Actions Card */}
             <Card className="p-6 bg-white/10 backdrop-blur-md border-white/20">
               <div className="flex flex-wrap gap-4 items-center justify-between">
-                <div className="flex gap-3">
+                <div className="flex gap-3 flex-wrap">
                   <label htmlFor="file-upload">
                     <Button
                       data-testid="upload-button"
@@ -374,20 +374,52 @@ function App() {
                     className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Exporter PDF ({selectedBooks.length})
+                    PDF Normal ({selectedBooks.length})
+                  </Button>
+
+                  <Button
+                    data-testid="export-by-publisher-button"
+                    onClick={handleExportByPublisher}
+                    disabled={selectedBooks.length === 0}
+                    className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Par Maison d'Édition
                   </Button>
                 </div>
 
-                <Button
-                  data-testid="delete-all-button"
-                  onClick={handleDeleteAll}
-                  variant="destructive"
-                  disabled={books.length === 0}
-                  className="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700"
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Tout supprimer
-                </Button>
+                <div className="flex gap-3">
+                  <Button
+                    data-testid="view-all-button"
+                    onClick={() => setViewMode("all")}
+                    variant={viewMode === "all" ? "default" : "outline"}
+                    className={viewMode === "all" ? "bg-gradient-to-r from-cyan-500 to-blue-600" : ""}
+                  >
+                    <FileText className="h-4 w-4 mr-2" />
+                    Tous les livres
+                  </Button>
+
+                  <Button
+                    data-testid="view-by-publisher-button"
+                    onClick={() => setViewMode("by-publisher")}
+                    variant={viewMode === "by-publisher" ? "default" : "outline"}
+                    className={viewMode === "by-publisher" ? "bg-gradient-to-r from-cyan-500 to-blue-600" : ""}
+                  >
+                    <Book className="h-4 w-4 mr-2" />
+                    Par Maison d'Édition
+                  </Button>
+
+                  <Button
+                    data-testid="delete-all-button"
+                    onClick={handleDeleteAll}
+                    variant="destructive"
+                    disabled={books.length === 0}
+                    className="bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700"
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Tout supprimer
+                  </Button>
+                </div>
               </div>
             </Card>
 
