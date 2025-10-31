@@ -384,7 +384,7 @@ function App() {
                     className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700"
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    Par Maison d'Édition
+                    Exporter par Éditeur (ZIP)
                   </Button>
                 </div>
 
